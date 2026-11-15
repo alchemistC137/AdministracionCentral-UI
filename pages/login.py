@@ -1,78 +1,77 @@
 """Página de login y registro"""
 
 from nicegui import ui
-from utils.constants import APP_TITLE, USER_ROLES
-from utils.themes import get_theme_css, create_theme_toggle, init_dark_mode
+
+from utils.branding import apply_brand, brand_logo
+from utils.constants import USER_ROLES
+from utils.styles import add_stylesheet
+from utils.themes import create_theme_toggle, init_dark_mode
+
+BRAND_POINTS = [
+    ('gavel', 'Respuestas basadas en el BOE y la Agencia Tributaria'),
+    ('menu_book', 'Cada dato con su documento y página'),
+    ('verified_user', 'Si no hay información suficiente, te lo dice'),
+]
+
 
 def create_login_page():
     """Crea la página de login"""
     dark_mode = init_dark_mode()
-    ui.add_head_html(get_theme_css(dark_mode.value))
-    
-    form_state = {'mode': 'login'}
-    
-    @ui.refreshable
+    apply_brand(dark_mode)
+    add_stylesheet('login.css')
+
+    def form_header(title: str, subtitle: str):
+        ui.label(title).classes('ac-title login-title')
+        ui.label(subtitle).classes('login-subtitle')
+
+    def primary_button(text: str, icon: str, handler):
+        ui.button(text, icon=icon, color=None).props('unelevated no-caps') \
+            .classes('ac-button-primary login-submit').on('click', handler)
+
+    def switch_link(question: str, action: str, mode: str):
+        with ui.row().classes('login-switch'):
+            ui.label(question)
+            ui.button(action, color=None).props('flat dense no-caps').classes('ac-link') \
+                .on('click', lambda: change_form(mode))
+
     def login_form():
         """Formulario de inicio de sesión"""
-        with ui.column().classes('w-full gap-4'):
-            ui.icon('account_circle', size='4rem').classes('text-blue-500 mx-auto')
-            ui.label('Iniciar Sesión').classes('text-2xl font-bold text-center')
-            ui.label('Accede a tu cuenta de Administración Central').classes('opacity-70 text-center mb-4')
-            
+        with ui.column().classes('login-form'):
+            form_header('Iniciar sesión', 'Accede a tu cuenta de Administración Central')
             email = ui.input('Email', placeholder='tu@email.com').props('outlined').classes('w-full')
             password = ui.input('Contraseña', password=True, password_toggle_button=True).props('outlined').classes('w-full')
-            
-            with ui.row().classes('w-full justify-between items-center'):
+            with ui.row().classes('login-options'):
                 ui.checkbox('Recordarme')
-                ui.button('¿Olvidaste tu contraseña?', color='blue').props('flat dense').on('click', lambda: change_form('forgot'))
-            
-            ui.button('Iniciar Sesión', icon='login', color='blue').classes('w-full text-lg py-3').on('click', lambda: do_login(email.value, password.value))
-            
-            with ui.row().classes('w-full justify-center mt-4'):
-                ui.label('¿No tienes cuenta?').classes('opacity-70')
-                ui.button('Registrarse', color='green').props('flat dense').on('click', lambda: change_form('register'))
-    
-    @ui.refreshable
+                ui.button('¿Olvidaste tu contraseña?', color=None).props('flat dense no-caps').classes('ac-link') \
+                    .on('click', lambda: change_form('forgot'))
+            primary_button('Iniciar sesión', 'login', lambda: do_login(email.value, password.value))
+            switch_link('¿No tienes cuenta?', 'Crear cuenta', 'register')
+
     def register_form():
         """Formulario de registro"""
-        with ui.column().classes('w-full gap-4'):
-            ui.icon('person_add', size='4rem').classes('text-green-500 mx-auto')
-            ui.label('Crear Cuenta').classes('text-2xl font-bold text-center')
-            ui.label('Regístrate en Administración Central').classes('opacity-70 text-center mb-4')
-            
+        with ui.column().classes('login-form'):
+            form_header('Crear cuenta', 'Regístrate en Administración Central')
             name = ui.input('Nombre completo', placeholder='María García').props('outlined').classes('w-full')
             email = ui.input('Email', placeholder='tu@email.com').props('outlined').classes('w-full')
             password = ui.input('Contraseña', password=True, password_toggle_button=True).props('outlined').classes('w-full')
-            confirm = ui.input('Confirmar Contraseña', password=True, password_toggle_button=True).props('outlined').classes('w-full')
-            
+            ui.input('Confirmar contraseña', password=True, password_toggle_button=True).props('outlined').classes('w-full')
             ui.select(USER_ROLES, value='Ciudadano', label='Tipo de usuario').props('outlined').classes('w-full')
-            
             ui.checkbox('Acepto los términos y condiciones')
-            
-            ui.button('Crear Cuenta', icon='person_add', color='green').classes('w-full text-lg py-3').on('click', lambda: do_register(name.value, email.value, password.value))
-            
-            with ui.row().classes('w-full justify-center mt-4'):
-                ui.label('¿Ya tienes cuenta?').classes('opacity-70')
-                ui.button('Iniciar Sesión', color='blue').props('flat dense').on('click', lambda: change_form('login'))
-    
-    @ui.refreshable
+            primary_button('Crear cuenta', 'person_add', lambda: do_register(name.value, email.value, password.value))
+            switch_link('¿Ya tienes cuenta?', 'Iniciar sesión', 'login')
+
     def forgot_form():
         """Formulario de recuperación"""
-        with ui.column().classes('w-full gap-4'):
-            ui.icon('lock_reset', size='4rem').classes('text-orange-500 mx-auto')
-            ui.label('Recuperar Contraseña').classes('text-2xl font-bold text-center')
-            ui.label('Te enviaremos un enlace de recuperación').classes('opacity-70 text-center mb-4')
-            
+        with ui.column().classes('login-form'):
+            form_header('Recuperar contraseña', 'Te enviaremos un enlace de recuperación')
             email = ui.input('Email', placeholder='tu@email.com').props('outlined').classes('w-full')
-            
-            ui.button('Enviar Enlace', icon='email', color='orange').classes('w-full text-lg py-3').on('click', lambda: do_reset(email.value))
-            
-            with ui.row().classes('w-full justify-center mt-4'):
-                ui.button('Volver al inicio de sesión', icon='arrow_back', color='blue').props('flat').on('click', lambda: change_form('login'))
-    
+            primary_button('Enviar enlace', 'mail_outline', lambda: do_reset(email.value))
+            with ui.row().classes('login-switch'):
+                ui.button('Volver al inicio de sesión', icon='arrow_back', color=None).props('flat dense no-caps') \
+                    .classes('ac-link').on('click', lambda: change_form('login'))
+
     def change_form(mode: str):
         """Cambia entre formularios"""
-        form_state['mode'] = mode
         form_container.clear()
         with form_container:
             if mode == 'login':
@@ -81,43 +80,52 @@ def create_login_page():
                 register_form()
             else:
                 forgot_form()
-    
+
     def do_login(email: str, password: str):
         """Procesa login"""
         if email and password:
-            ui.notify('✅ Inicio de sesión exitoso', type='positive', position='top')
+            ui.notify('Inicio de sesión correcto', type='positive', position='top')
             ui.timer(1.0, lambda: ui.navigate.to('/dashboard'), once=True)
         else:
-            ui.notify('❌ Completa todos los campos', type='negative', position='top')
-    
+            ui.notify('Completa todos los campos', type='negative', position='top')
+
     def do_register(name: str, email: str, password: str):
         """Procesa registro"""
         if name and email and password:
-            ui.notify('✅ Cuenta creada exitosamente', type='positive', position='top')
+            ui.notify('Cuenta creada correctamente', type='positive', position='top')
             ui.timer(1.0, lambda: change_form('login'), once=True)
         else:
-            ui.notify('❌ Completa todos los campos', type='negative', position='top')
-    
+            ui.notify('Completa todos los campos', type='negative', position='top')
+
     def do_reset(email: str):
         """Procesa recuperación"""
         if email:
-            ui.notify('📧 Enlace de recuperación enviado', type='positive', position='top')
+            ui.notify('Enlace de recuperación enviado', type='positive', position='top')
             ui.timer(2.0, lambda: change_form('login'), once=True)
         else:
-            ui.notify('❌ Ingresa tu email', type='negative', position='top')
-    
-    # Header
-    with ui.header().classes('gradient-header text-white'):
-        with ui.row().classes('w-full max-w-7xl mx-auto items-center justify-between p-4'):
-            with ui.row().classes('items-center gap-3'):
-                ui.icon('account_balance', size='1.5rem').classes('white-text')
-                ui.label(APP_TITLE).classes('text-xl font-bold white-text')
-            
-            create_theme_toggle(dark_mode)
-    
-    # Contenedor neutral para evitar estilos de fila de Quasar
-    with ui.element('div').classes('login-container'):
-        with ui.card().classes('w-full max-w-md p-8 shadow-2xl'):
-            form_container = ui.column().classes('w-full')
-            with form_container:
-                login_form()
+            ui.notify('Introduce tu email', type='negative', position='top')
+
+    with ui.element('div').classes('login-shell'):
+        with ui.column().classes('login-brand-panel'):
+            brand_logo('dark', classes='login-brand-logo')
+            with ui.column().classes('login-brand-copy'):
+                ui.label('Tus trámites, paso a paso.').classes('ac-title login-brand-title')
+                ui.label('Tu asistente para trámites administrativos, con respuestas que puedes comprobar.') \
+                    .classes('login-brand-text')
+                with ui.column().classes('login-brand-points'):
+                    for icon, text in BRAND_POINTS:
+                        with ui.row().classes('login-brand-point'):
+                            ui.icon(icon)
+                            ui.label(text)
+            ui.label('Fuentes: BOE · Agencia Tributaria').classes('ac-source login-brand-source')
+
+        with ui.column().classes('login-form-panel'):
+            with ui.row().classes('login-topbar'):
+                ui.button('Volver al inicio', icon='arrow_back', color=None).props('flat dense no-caps') \
+                    .classes('ac-link').on('click', lambda: ui.navigate.to('/'))
+                create_theme_toggle(dark_mode)
+            brand_logo(classes='login-mobile-logo')
+            with ui.column().classes('login-card'):
+                form_container = ui.column().classes('w-full')
+                with form_container:
+                    login_form()

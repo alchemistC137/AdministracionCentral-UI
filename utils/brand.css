@@ -1,0 +1,187 @@
+@font-face {
+    font-family: 'Federo';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/brand/fonts/federo-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Roboto Mono';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: swap;
+    src: url('/brand/fonts/roboto-mono-latin.woff2') format('woff2');
+}
+
+/* Paleta corporativa y tokens semánticos compartidos por todas las páginas */
+:root {
+    --ac-navy: #0F172A;
+    --ac-blue: #1A73E8;
+    --ac-blue-dark-mode: #4285F4;
+    --ac-blue-light: #BBD3FB;
+    --ac-white: #FFFFFF;
+    --ac-blue-pressed: #1557B0;
+
+    --ac-font-title: 'Federo', Georgia, 'Times New Roman', serif;
+    --ac-font-text: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --ac-font-mono: 'Roboto Mono', ui-monospace, Consolas, monospace;
+
+    --ac-bg: #F6F8FB;
+    --ac-surface: #FFFFFF;
+    --ac-soft: #F1F5FB;
+    --ac-border: #E2E8F0;
+    --ac-text: #0F172A;
+    --ac-muted: #475569;
+    /* Iconos y elementos gráficos de acento */
+    --ac-accent: #1A73E8;
+    /* Texto de acento: mantiene AA sobre fondos blancos y tintados */
+    --ac-accent-ink: #1557B0;
+    --ac-accent-soft: #E8F0FE;
+    --ac-success: #15803D;
+    --ac-danger: #B42318;
+    --ac-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px rgba(15, 23, 42, .06);
+    --ac-radius: 16px;
+}
+
+body.body--dark {
+    --ac-bg: #0B1220;
+    --ac-surface: #0F172A;
+    --ac-soft: #1E293B;
+    --ac-border: #273449;
+    --ac-text: #F1F5F9;
+    --ac-muted: #CBD5E1;
+    --ac-accent: #4285F4;
+    --ac-accent-ink: #BBD3FB;
+    --ac-accent-soft: #1E293B;
+    --ac-success: #86EFAC;
+    --ac-danger: #FDA29B;
+    --ac-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 12px 32px rgba(0, 0, 0, .28);
+}
+
+body {
+    font-family: var(--ac-font-text);
+    background: var(--ac-bg);
+    color: var(--ac-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Federo: solo títulos y frases cortas, desde 24 px y con un único peso */
+.ac-title {
+    font-family: var(--ac-font-title);
+    font-weight: 400 !important;
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+
+.ac-title .ac-highlight { color: var(--ac-accent); }
+
+.ac-eyebrow {
+    color: var(--ac-accent-ink);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.ac-lead {
+    color: var(--ac-muted);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.ac-mono, .ac-source {
+    font-family: var(--ac-font-mono);
+}
+
+.ac-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--ac-accent-ink);
+    background: var(--ac-accent-soft);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Botones de la marca: píldora, Roboto Medium */
+.q-btn.ac-button-primary,
+.q-btn.ac-button-secondary {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.q-btn.ac-button-primary {
+    color: var(--ac-white) !important;
+    background: var(--ac-blue) !important;
+}
+
+.q-btn.ac-button-primary:hover { background: var(--ac-blue-pressed) !important; }
+
+.q-btn.ac-button-secondary {
+    color: var(--ac-accent-ink) !important;
+    background: transparent !important;
+    box-shadow: inset 0 0 0 1px var(--ac-border);
+}
+
+.q-btn.ac-button-secondary:hover { background: var(--ac-accent-soft) !important; }
+
+.q-btn.ac-link {
+    color: var(--ac-accent-ink) !important;
+    font-weight: 500;
+    text-transform: none;
+}
+
+.q-btn:focus-visible,
+.theme-toggle:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid var(--ac-accent);
+    outline-offset: 2px;
+}
+
+/* Logotipo */
+.brand-logo { display: flex; align-items: center; line-height: 0; }
+.brand-logo img { display: block; width: 100%; height: auto; }
+.brand-logo-auto .brand-logo-dark { display: none; }
+body.body--dark .brand-logo-auto .brand-logo-light { display: none; }
+body.body--dark .brand-logo-auto .brand-logo-dark { display: block; }
+.brand-icon-img { display: block; width: 40px; height: 40px; }
+
+/* Selector de tema */
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--ac-border);
+    border-radius: 999px;
+    color: var(--ac-text);
+    background: var(--ac-surface);
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--ac-accent);
+    background: var(--ac-accent-soft);
+}
+
+.theme-toggle .q-icon { font-size: 20px; }
+
+/* Superficies de Quasar en modo oscuro */
+body.body--dark .q-card,
+body.body--dark .q-menu,
+body.body--dark .q-dialog .q-card {
+    color: var(--ac-text);
+    background: var(--ac-surface);
+}
+
+.q-notification { font-family: var(--ac-font-text); }

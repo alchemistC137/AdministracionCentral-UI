@@ -4,10 +4,6 @@ APP_TITLE = "Administración Central (AC)"
 APP_VERSION = "2.0.1"
 APP_DESCRIPTION = "Tu asistente virtual para trámites administrativos"
 
-# URLs de avatar
-DEFAULT_AVATAR = "https://robohash.org/default-user?bgset=bg2&set=set4"
-AI_AVATAR = "https://robohash.org/ai-assistant?bgset=bg2&set=set3"
-
 # Datos de trámites
 TRAMITES = [
     {"icon": "description", "name": "Declaración IRPF", "desc": "Renta y patrimonio", "color": "#1a73e8"},

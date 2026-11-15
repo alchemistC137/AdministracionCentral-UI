@@ -1,6 +1,6 @@
 """Configuración del frontal.
 
-Prioridad: variables de entorno > fichero ui/.env > valores por defecto.
+Prioridad: variables de entorno > fichero .env > valores por defecto.
 
 Mismo patrón que `src/config/settings.py`, pero con su propio `.env`: el
 frontal es un proyecto independiente de la API.
@@ -25,13 +25,13 @@ SECRETO_DE_DESARROLLO = "dev-only-cambia-esto-en-produccion"
 # tal cual silenciaba el aviso dejando el valor de relleno, que es público.
 SECRETOS_PUBLICOS = frozenset({
     SECRETO_DE_DESARROLLO,
-    "cambia-esto-por-un-secreto-seguro",  # el de ui/.env.example
+    "cambia-esto-por-un-secreto-seguro",  # el de .env.example
 })
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        # Ruta absoluta al ui/.env. `load_dotenv()` sin ruta buscaba desde el
+        # Ruta absoluta al .env. `load_dotenv()` sin ruta buscaba desde el
         # directorio de trabajo: si arrancabas desde otra carpeta no encontraba
         # el fichero y no avisaba, así que todo se quedaba a None.
         env_file=BASE_DIR / ".env",

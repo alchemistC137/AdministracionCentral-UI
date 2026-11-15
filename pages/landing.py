@@ -1,10 +1,25 @@
 """Landing page de la aplicación"""
 
-from nicegui import ui, run
-from utils.constants import APP_TITLE, APP_VERSION, APP_DESCRIPTION
-from utils.themes import get_theme_css, create_theme_toggle, init_dark_mode
-from services.api.endpoints.users import users_api
 import logging
+from datetime import date
+
+from nicegui import ui, run
+
+from services.api.endpoints.users import users_api
+from utils.branding import apply_brand, brand_icon, brand_logo
+from utils.constants import APP_TITLE, APP_VERSION
+from utils.styles import add_stylesheet
+from utils.themes import create_theme_toggle, init_dark_mode
+
+PRINCIPLES = [
+    ('gavel', 'Solo fuentes oficiales',
+     'Responde con el BOE y los manuales de la Agencia Tributaria, sin opiniones ni fuentes no contrastadas.'),
+    ('menu_book', 'Cada dato, con su cita',
+     'Indica de qué documento y de qué página sale cada respuesta para que puedas comprobarla.'),
+    ('verified_user', 'Si no lo sabe, lo dice',
+     'Cuando la documentación no basta, lo reconoce en lugar de inventar una respuesta.'),
+]
+
 
 async def probar_api():
     try:
@@ -14,74 +29,84 @@ async def probar_api():
         logging.getLogger(__name__).exception('Error llamando API')
         ui.notify('No se pudo contactar con el API en este momento.', type='negative')
 
+
 def create_landing_page():
     """Crea la landing page"""
     dark_mode = init_dark_mode()
-    ui.add_head_html(get_theme_css(dark_mode.value))
-    
-    # Header
-    with ui.header().classes('gradient-header text-white'):
-        with ui.row().classes('w-full max-w-7xl mx-auto items-center justify-between p-4'):
-            with ui.row().classes('items-center gap-3'):
-                ui.icon('account_balance', size='2rem').classes('white-text')
-                ui.label(APP_TITLE).classes('text-2xl font-bold white-text')
-            
-            with ui.row().classes('gap-4 items-center'):
-                create_theme_toggle(dark_mode)
-                ui.button('Iniciar Sesión', icon='login').props('outlined').classes('white-text').on('click', lambda: ui.navigate.to('/login'))
-    
-    # Contenido principal
-    with ui.column().classes('max-w-7xl mx-auto p-8'):
-        with ui.row().classes('w-full items-center gap-2 mb-4 opacity-80'):
-            ui.icon('tips_and_updates').classes('text-blue-500')
-            ui.label('Tu preferencia de tema se guarda automáticamente para próximas visitas.').classes('text-sm')
+    apply_brand(dark_mode)
+    add_stylesheet('landing.css')
 
-        # Hero
-        with ui.row().classes('w-full items-center gap-8 mb-16 mt-8'):
-            with ui.column().classes('flex-1 gap-6'):
-                ui.label('Simplifica tus trámites administrativos').classes('text-5xl font-bold leading-tight')
-                ui.label(APP_DESCRIPTION).classes('text-xl opacity-70')
-                with ui.row().classes('gap-4 mt-4'):
-                    ui.button('Comenzar Ahora', icon='rocket_launch', color='blue').classes('text-lg px-8 py-3').on('click', lambda: ui.navigate.to('/login'))
-                    ui.button('Ver Demo', icon='play_circle', color='grey').props('outlined').classes('text-lg px-8 py-3').on_click(probar_api)
-            
-            with ui.card().classes('p-8 gradient-header rounded-3xl'):
-                ui.icon('account_balance', size='10rem').classes('white-text')
-        
-        # Características
-        with ui.row().classes('w-full gap-8 mb-16'):
-            features = [
-                {'icon': 'psychology', 'title': 'IA Avanzada', 'desc': 'Asistente virtual inteligente para tus consultas'},
-                {'icon': 'speed', 'title': 'Rápido y Eficiente', 'desc': 'Resuelve trámites en minutos, no en horas'},
-                {'icon': 'security', 'title': 'Seguro y Confiable', 'desc': 'Tus datos protegidos con altos estándares'},
-            ]
-            
-            for feature in features:
-                with ui.card().classes('flex-1 p-6 text-center'):
-                    ui.icon(feature['icon'], size='3rem').classes('text-blue-500 mb-4')
-                    ui.label(feature['title']).classes('text-xl font-bold mb-2')
-                    ui.label(feature['desc']).classes('opacity-70')
-        
-        # Estadísticas
-        with ui.card().classes('w-full p-8 gradient-header text-white'):
-            with ui.row().classes('w-full justify-around text-center'):
-                stats = [
-                    {'number': '10,000+', 'label': 'Usuarios Activos'},
-                    {'number': '50,000+', 'label': 'Trámites Completados'},
-                    {'number': '99.9%', 'label': 'Satisfacción'},
-                    {'number': '24/7', 'label': 'Disponibilidad'},
-                ]
-                for stat in stats:
-                    with ui.column():
-                        ui.label(stat['number']).classes('text-4xl font-bold white-text')
-                        ui.label(stat['label']).classes('white-text')
-        
-        # Footer
-        with ui.row().classes('w-full justify-between items-center mt-16 pt-8 border-t'):
-            with ui.row().classes('gap-4'):
-                ui.label(f'© 2024 {APP_TITLE}').classes('opacity-50')
-                ui.label(f'v{APP_VERSION}').classes('opacity-30')
-            with ui.row().classes('gap-4'):
-                ui.button('Términos', color='grey').props('flat')
-                ui.button('Privacidad', color='grey').props('flat')
-                ui.button('Contacto', color='grey').props('flat')
+    with ui.header().classes('landing-header'):
+        with ui.row().classes('landing-container landing-nav'):
+            brand_logo(classes='landing-logo')
+            with ui.row().classes('landing-nav-actions'):
+                create_theme_toggle(dark_mode)
+                ui.button('Iniciar sesión', icon='login', color=None) \
+                    .props('unelevated no-caps').classes('ac-button-primary') \
+                    .on('click', lambda: ui.navigate.to('/login'))
+
+    with ui.column().classes('landing-page'):
+        with ui.element('section').classes('landing-container landing-hero'):
+            with ui.column().classes('landing-hero-copy'):
+                ui.label('Asistente de trámites').classes('ac-eyebrow')
+                ui.label('Tus trámites, paso a paso.').classes('ac-title landing-hero-title')
+                ui.label(
+                    'Administración Central te acompaña en tus trámites, empezando por la declaración '
+                    'de la renta. Responde solo con documentos oficiales y te dice de qué documento '
+                    'y página sale cada dato. Si no lo sabe, lo dice.'
+                ).classes('ac-lead')
+                with ui.row().classes('landing-hero-actions'):
+                    ui.button('Comenzar ahora', color=None) \
+                        .props('unelevated no-caps icon-right=arrow_forward').classes('ac-button-primary') \
+                        .on('click', lambda: ui.navigate.to('/login'))
+                    ui.button('Ver demo', icon='play_circle_outline', color=None) \
+                        .props('flat no-caps').classes('ac-button-secondary') \
+                        .on_click(probar_api)
+
+            with ui.column().classes('landing-examples'):
+                with ui.column().classes('landing-example'):
+                    ui.label('Ejemplo de consulta').classes('ac-eyebrow')
+                    ui.label('¿Hasta cuándo se puede presentar la renta?').classes('ac-title landing-example-title')
+                    ui.html(
+                        'La Renta 2025 se pudo presentar del <strong>8 de abril al 30 de junio de 2026</strong>, '
+                        'ambos inclusive.', sanitize=False,
+                    ).classes('landing-example-text')
+                    ui.label('Fuente: Orden HAC/277/2026, art. 7, pág. 12').classes('ac-source')
+                with ui.column().classes('landing-example landing-example-dark'):
+                    ui.label('Sin información suficiente').classes('ac-eyebrow')
+                    ui.label('¿Cuánto cuesta renovar el pasaporte?').classes('ac-title landing-example-title')
+                    ui.label('No tengo información suficiente en la documentación para responder a esa pregunta.') \
+                        .classes('landing-example-text')
+                    ui.label('Sin fuente: no se inventa nada').classes('ac-source')
+                ui.label('Ejemplos ilustrativos').classes('landing-example-note')
+
+        with ui.element('section').classes('landing-container landing-principles'):
+            with ui.column().classes('landing-section-heading'):
+                ui.label('Cómo trabaja').classes('ac-eyebrow')
+                ui.label('Respuestas que puedes comprobar').classes('ac-title landing-section-title')
+            with ui.element('div').classes('landing-principles-grid'):
+                for icon, title, text in PRINCIPLES:
+                    with ui.column().classes('landing-principle'):
+                        with ui.element('div').classes('landing-principle-icon'):
+                            ui.icon(icon)
+                        ui.label(title).classes('landing-principle-title')
+                        ui.label(text).classes('landing-principle-text')
+
+        with ui.element('section').classes('landing-container'):
+            with ui.row().classes('landing-cta'):
+                with ui.column().classes('landing-cta-copy'):
+                    ui.label('Empieza por tu declaración de la renta').classes('ac-title landing-cta-title')
+                    ui.label('Pregunta en lenguaje natural y recibe la respuesta con su fuente oficial.') \
+                        .classes('landing-cta-text')
+                ui.button('Comenzar ahora', color=None) \
+                    .props('unelevated no-caps icon-right=arrow_forward').classes('ac-button-primary') \
+                    .on('click', lambda: ui.navigate.to('/login'))
+
+        with ui.element('footer').classes('landing-container landing-footer'):
+            with ui.row().classes('landing-footer-brand'):
+                brand_icon('landing-footer-icon')
+                ui.label(f'© {date.today().year} {APP_TITLE}')
+                ui.label(f'v{APP_VERSION}').classes('landing-version')
+            with ui.row().classes('landing-footer-links'):
+                for link in ('Términos', 'Privacidad', 'Contacto'):
+                    ui.button(link, color=None).props('flat dense no-caps').classes('ac-link landing-footer-link')

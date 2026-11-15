@@ -1,8 +1,7 @@
 # El frontal es un proyecto uv independiente de la API: tiene sus propias
 # dependencias (NiceGUI, requests) y su propio .venv. La raíz no declara
-# `[tool.uv.workspace]`, así que `uv run` dentro de ui/ usa este proyecto.
+# `[tool.uv.workspace]`, así que `uv run` en la raíz usa este proyecto.
 #
-#   cd ui
 #   uv sync
 #   uv run python main.py
 [project]
@@ -13,7 +12,7 @@ requires-python = ">=3.14"
 dependencies = [
     "nicegui>=2.27.0",
     # pydantic-settings arrastra python-dotenv: por eso no hace falta
-    # declararlo aparte desde que ui/config/settings.py lee el .env.
+    # declararlo aparte desde que config/settings.py lee el .env.
     "pydantic-settings>=2.14.2",
     "requests>=2.32.0",
 ]
@@ -25,6 +24,6 @@ dev = [
 ]
 
 # Para el analizador del editor (Pylance/Pyright): los módulos del frontal se
-# importan como `utils.constants` o `config.settings`, relativos a ui/.
+# importan como `utils.constants` o `config.settings`, relativos a la raíz.
 [tool.pyright]
 extraPaths = ["."]

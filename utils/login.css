@@ -1,0 +1,112 @@
+.nicegui-content:has(> .login-shell) {
+    padding: 0;
+}
+
+.login-shell {
+    display: grid;
+    grid-template-columns: minmax(360px, 5fr) 7fr;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--ac-text);
+    background: var(--ac-surface);
+}
+
+.login-brand-panel {
+    justify-content: space-between;
+    gap: 48px;
+    padding: 48px 56px;
+    color: #F1F5F9;
+    background: var(--ac-navy);
+    border-right: 1px solid var(--ac-border);
+}
+
+.login-brand-logo { width: 260px; }
+.login-brand-copy { gap: 18px; max-width: 460px; }
+.login-brand-title { font-size: 44px; line-height: 1.1; }
+.login-brand-text { color: #CBD5E1; font-size: 16px; line-height: 1.65; }
+.login-brand-points { gap: 14px; margin-top: 12px; }
+
+.login-brand-point {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    color: #E2E8F0;
+    font-size: 14px;
+}
+
+.login-brand-point .q-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--ac-blue-light);
+    background: #1E293B;
+    font-size: 19px;
+}
+
+.login-brand-panel .login-brand-source {
+    color: var(--ac-blue-light);
+    background: #1E293B;
+}
+
+.login-form-panel {
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+    padding: 28px 32px 48px;
+    background: var(--ac-surface);
+}
+
+.login-topbar {
+    width: 100%;
+    max-width: 440px;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.login-mobile-logo { display: none; }
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: auto 0;
+    padding-top: 32px;
+}
+
+.login-form { width: 100%; gap: 16px; }
+.login-title { font-size: 34px; }
+.login-subtitle { margin-top: -6px; margin-bottom: 8px; color: var(--ac-muted); font-size: 15px; }
+
+.login-options {
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--ac-text);
+    font-size: 14px;
+}
+
+.q-btn.login-submit { width: 100%; margin-top: 4px; }
+
+.login-switch {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 6px;
+    color: var(--ac-muted);
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+    .login-shell { grid-template-columns: 1fr; }
+    .login-brand-panel { display: none; }
+    .login-form-panel { padding: 20px 20px 40px; }
+    .login-mobile-logo { display: flex; width: 220px; margin-top: 32px; }
+    .login-card { margin: 0; padding-top: 28px; }
+    .login-title { font-size: 30px; }
+}

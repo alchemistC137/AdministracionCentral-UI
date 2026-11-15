@@ -1,0 +1,342 @@
+.admin-shell .admin-sidebar {
+    flex-basis: 280px;
+}
+
+.admin-navigation {
+    width: 100%;
+    gap: 5px;
+    padding: 24px 16px;
+}
+
+.admin-navigation .sidebar-heading {
+    padding: 0 8px 8px;
+}
+
+.admin-menu-item {
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    color: var(--dash-muted);
+    font-size: 13px;
+}
+
+.admin-menu-item .q-icon {
+    font-size: 20px;
+}
+
+.admin-menu-item.is-active {
+    color: var(--dash-accent);
+    background: var(--dash-accent-soft);
+    font-weight: 500;
+}
+
+.admin-menu-item.is-active .q-icon {
+    color: var(--ac-accent);
+}
+
+.admin-main {
+    overflow-y: auto;
+}
+
+.admin-topbar {
+    flex-shrink: 0;
+}
+
+.admin-content {
+    width: 100%;
+    flex-shrink: 0;
+    gap: 20px;
+    padding-bottom: 12px;
+}
+
+.admin-demo-notice {
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    border: 1px solid var(--dash-border);
+    border-radius: 10px;
+    color: var(--dash-muted);
+    background: var(--dash-surface);
+    font-size: 12px;
+}
+
+.admin-demo-notice .q-icon {
+    color: var(--ac-accent);
+    font-size: 20px;
+}
+
+.admin-stats {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-stat, .admin-documents {
+    min-width: 0;
+    border: 1px solid var(--dash-border);
+    border-radius: 14px;
+    color: var(--dash-text);
+    background: var(--dash-surface);
+    box-shadow: var(--dash-shadow);
+}
+
+.admin-stat {
+    gap: 8px;
+    padding: 18px;
+}
+
+.admin-stat-heading {
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.admin-stat-title {
+    color: var(--dash-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.admin-stat-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--ac-accent);
+    background: var(--dash-accent-soft);
+    font-size: 19px;
+}
+
+.admin-stat-value {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-stat-caption {
+    color: var(--dash-muted);
+    font-size: 11px;
+}
+
+.admin-documents {
+    width: 100%;
+    gap: 0;
+    overflow: hidden;
+}
+
+.admin-section-heading {
+    width: 100%;
+    align-items: center;
+    padding: 22px 24px 0;
+}
+
+.admin-heading-copy {
+    gap: 4px;
+}
+
+.admin-section-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.admin-section-subtitle {
+    color: var(--dash-muted);
+    font-size: 12px;
+}
+
+.admin-toolbar {
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 24px;
+}
+
+.admin-date {
+    width: 180px;
+}
+
+.admin-shell .admin-date .q-field__native,
+.admin-shell .admin-date .q-field__label {
+    color: var(--dash-text);
+}
+
+.admin-shell .admin-date .q-field__control:before {
+    border-color: var(--dash-border);
+}
+
+.admin-shell .admin-primary-button,
+.admin-shell .admin-delete-button {
+    min-height: 40px;
+    font-size: 13px;
+}
+
+.admin-shell .q-btn.admin-delete-button {
+    color: var(--ac-danger) !important;
+}
+
+.admin-shell .q-btn.admin-delete-button:hover {
+    background: rgba(180, 35, 24, .08) !important;
+}
+
+.admin-table {
+    width: 100%;
+    max-width: 100%;
+    border-top: 1px solid var(--dash-border);
+    border-radius: 0;
+    color: var(--dash-text);
+    background: var(--dash-surface);
+    box-shadow: none;
+}
+
+.admin-table .q-table__middle {
+    overflow-x: auto;
+}
+
+.admin-table .q-table th,
+.admin-table .q-table td,
+.admin-table .q-table__bottom {
+    border-color: var(--dash-border) !important;
+}
+
+.admin-table .q-table th {
+    color: var(--dash-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-table .q-table td {
+    font-size: 12px;
+}
+
+.admin-table .q-table tbody tr:hover {
+    background: var(--dash-soft);
+}
+
+.admin-table .q-table__bottom {
+    color: var(--dash-muted);
+}
+
+.admin-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.admin-status.is-processed {
+    color: #176444;
+    background: #e4f4eb;
+}
+
+.admin-status.is-pending {
+    color: #81500b;
+    background: #fff2d6;
+}
+
+body.body--dark .admin-status.is-processed {
+    color: #a2e8c1;
+    background: #1c493b;
+}
+
+body.body--dark .admin-status.is-pending {
+    color: #ffdc99;
+    background: #54401f;
+}
+
+.admin-table .admin-row-action {
+    color: var(--dash-accent);
+}
+
+.admin-table .admin-row-action.is-delete {
+    color: var(--ac-danger);
+}
+
+.q-card.admin-dialog {
+    min-width: min(440px, 90vw);
+    gap: 10px;
+    padding: 26px 28px 22px;
+    border-radius: var(--ac-radius);
+    color: var(--ac-text);
+    background: var(--ac-surface);
+}
+
+.admin-dialog.admin-progress {
+    align-items: center;
+    gap: 18px;
+    padding: 32px;
+    font-size: 14px;
+}
+
+.admin-dialog-title {
+    font-size: 26px;
+}
+
+.admin-dialog-description {
+    color: var(--ac-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.admin-dialog-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.q-btn.admin-danger-button {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    color: #fff !important;
+    background: #B42318 !important;
+    font-weight: 500;
+}
+
+.q-btn.admin-danger-button:hover {
+    background: #912018 !important;
+}
+
+@media (max-width: 1100px) {
+    .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+    .admin-shell .admin-sidebar {
+        flex: 0 0 auto;
+    }
+
+    .admin-navigation {
+        padding: 12px 16px;
+    }
+
+    .admin-menu-item {
+        padding: 8px 12px;
+    }
+
+    .admin-main {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .admin-section-heading { padding: 18px 16px 0; }
+    .admin-toolbar { padding: 16px; }
+}
+
+@media (max-width: 400px) {
+    .admin-stats { gap: 10px; }
+    .admin-stat { padding: 12px; }
+    .admin-stat-value { font-size: 21px; }
+}
