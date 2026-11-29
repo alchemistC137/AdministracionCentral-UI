@@ -1,10 +1,18 @@
 """Panel de Administración - AdministracionCentral"""
+
+import httpx 
+import asyncio
+from services.api.client import ApiClient
 from datetime import date
 from nicegui import ui
 from utils.branding import apply_brand, brand_logo
 from utils.constants import APP_VERSION
 from utils.styles import add_stylesheet
 from utils.themes import init_dark_mode, create_theme_toggle
+from config.settings import settings
+
+
+
 
 # --- Datos Mock (Simulación de base de datos/archivos) ---
 # En producción, esto vendría de tu sistema de archivos o base de datos
@@ -83,7 +91,7 @@ def create_admin_page():
                         {'name': 'estado', 'label': 'Estado', 'field': 'estado', 'align': 'center'},
                         {'name': 'acciones', 'label': 'Acciones', 'field': 'acciones', 'align': 'center'},
                     ]
-                    table = ui.table(columns=columns, rows=DOCUMENTOS_BOE.copy(),
+                    table = ui.table(columns=columns, rows=[],
                                      row_key='id', selection='multiple').classes('admin-table')
                     table.add_slot('body-cell-estado', '''
                         <q-td :props="props">
@@ -102,6 +110,46 @@ def create_admin_page():
                     table.on('download', lambda e: ui.notify(f'Descarga simulada: {e.args["titulo"]}'))
                     table.on('view', lambda e: ui.notify(f'Visor simulado: {e.args["titulo"]}'))
                     table.on('delete', lambda e: confirmar_borrado(e.args, table))
+
+                    async def cargar_documentos():
+                        def fetch():
+                            client = ApiClient(settings.api_base_url, settings.api_timeout)
+                            try:
+                                return client.get("/documents/") # El endpoint que creamos
+                            except Exception as e:
+                                return {"error": str(e)}
+                            finally:
+                                client.close()
+
+                        result = await asyncio.to_thread(fetch)
+                        
+                        if isinstance(result, dict) and "error" in result:
+                            ui.notify(f'Error al cargar documentos: {result["error"]}', type='negative')
+                        else:
+                            # Mapeamos los datos para que coincidan con los campos de la tabla
+                            rows = []
+                            for doc in result:
+                                rows.append({
+                                    'id': doc.get('id'),
+                                    'fecha': doc.get('fecha', 'N/A'),
+                                    'file_name': doc.get('file_name', 'Desconocido'),
+                                    'tipo': doc.get('tipo', 'BOE'),
+                                    'tamaño': doc.get('tamaño', '-'),
+                                    'estado': doc.get('estado', 'Pendiente'),
+                                })
+                            table.rows = rows
+                            table.update()
+
+                    # Cargar documentos al abrir la página
+                    ui.timer(0.1, cargar_documentos, once=True)
+
+                    # Modificar el botón de sincronizar para que recargue la tabla
+                    async def sincronizar_y_recargar(fecha_str):
+                        await descargar_sumario_boe(fecha_str)
+                        await cargar_documentos()
+
+                    # Actualiza el botón en tu toolbar para usar la nueva función:
+                    # .on('click', lambda: sincronizar_y_recargar(date_input.value))
 
 
 # --- Funciones Auxiliares y de Lógica ---
@@ -122,22 +170,50 @@ def _stat_card(title, value, icon):
         ui.label(value).classes('admin-stat-value')
         ui.label('Datos de ejemplo').classes('admin-stat-caption')
 
-def descargar_sumario_boe(fecha_str):
-    """Simula la descarga del BOE usando el cliente que creamos anteriormente"""
-    ui.notify(f'Simulando la sincronización del BOE para la fecha {fecha_str}...', type='info')
-    # Aquí integrarías tu BOEClient:
-    # from src.services.boe_client import BOEClient
-    # client = BOEClient()
-    # archivos = client.descargar_sumario_completo(fecha_str, directorio_destino="data/pdfs")
+async def descargar_sumario_boe(fecha_str):
+    """Conecta con la API de FastAPI para descargar el sumario del BOE."""
     
-    # Simulamos un tiempo de carga y éxito
+    # Mostramos el diálogo de carga
     with ui.dialog() as dialog, ui.card().classes('admin-dialog admin-progress'):
         ui.spinner(size='lg', color='primary')
-        ui.label('Simulando descarga de documentos del BOE...')
+        ui.label(f'Descargando documentos del BOE para el {fecha_str}...')
+        ui.label('Esto puede tardar unos minutos.').classes('text-xs opacity-70')
     dialog.open()
     
-    # Simulamos retardo de red
-    ui.timer(2.0, lambda: [dialog.close(), ui.notify('Simulación completada; no se han descargado documentos.', type='positive')], once=True)
+     # Función interna que ejecutará el ApiClient (síncrono) en un hilo separado
+    def fetch_api():
+        # Asegúrate de que la URL base coincida con donde corre tu FastAPI
+        client = ApiClient(settings.api_base_url, settings.api_timeout)
+        try:
+            # Hacemos la petición POST a nuestro endpoint
+            response = client.post(f"/documents/sync-boe/{fecha_str}")
+            return response
+        except Exception as e:
+            return {"error": str(e)}
+        finally:
+            client.close()
+
+    try:
+        # Ejecutamos la llamada HTTP sin bloquear la interfaz de NiceGUI
+        result = await asyncio.to_thread(fetch_api)
+        
+        # Cerramos el diálogo de carga
+        dialog.close()
+        
+        if isinstance(result, dict) and "error" in result:
+            ui.notify(f'Error al conectar con la API: {result["error"]}', type='negative', position='top', timeout=5000)
+        else:
+            # Asumiendo que tu backend responde con {"message": "...", "downloaded_count": X, "fecha": "..."}
+            count = result.get("downloaded_count", 0)
+            ui.notify(f'¡Sincronización completada! {count} documentos descargados.', type='positive', position='top')
+            
+            # TODO: Aquí deberías recargar la tabla llamando a un endpoint GET /documents
+            # table.rows = obtener_documentos_desde_api()
+            # table.update()
+            
+    except Exception as e:
+        dialog.close()
+        ui.notify(f'Error inesperado en el frontend: {str(e)}', type='negative')
 
 def confirmar_borrado(row_data, table):
     """Muestra un diálogo de confirmación antes de borrar"""

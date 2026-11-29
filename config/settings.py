@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     # 127.0.0.1 y no "localhost": en Windows "localhost" resuelve primero a ::1
     # y la API publica solo en IPv4, así que cada conexión espera ~30 s.
     api_base_url: str = "http://127.0.0.1:8080"
-    api_timeout: float = 5.0
+    api_timeout: float = 300.0
 
     # Prefijo `ui_` a propósito. `HOST`/`PORT` son de la API (docker-compose se
     # las define a 0.0.0.0:8080), y `NICEGUI_HOST`/`NICEGUI_PORT` las escribe
