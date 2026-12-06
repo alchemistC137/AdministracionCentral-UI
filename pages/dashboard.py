@@ -17,7 +17,7 @@ def create_dashboard_page():
     dark_mode = init_dark_mode()
     # Cada mensaje es una tupla (id_autor, nombre_autor, texto, hora).
     messages = []
-    client = AsyncApiClient(settings.api_base_url)
+    chat_api_client = AsyncApiClient(settings.api_base_url)
     
     apply_brand(dark_mode)
     add_stylesheet('dashboard.css')
@@ -91,7 +91,7 @@ def create_dashboard_page():
             try:
                 full_response = ""
                 # Iteramos de forma asíncrona sobre los tokens del cliente HTTP
-                async for token in client.stream_chat(backend_messages):
+                async for token in chat_api_client.stream_chat(backend_messages):
                     full_response += token
                     # Actualizamos el último elemento de la tupla con el texto acumulado
                     messages[-1] = ('ai', 'Asistente AC', full_response, stamp)
