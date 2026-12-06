@@ -5,6 +5,8 @@ from datetime import datetime
 from functools import partial
 from uuid import uuid4
 from nicegui import ui
+from config.settings import settings
+from services.async_client import AsyncApiClient
 from utils.branding import apply_brand, brand_icon, brand_logo
 from utils.constants import APP_VERSION, TRAMITES
 from utils.styles import add_stylesheet
@@ -13,7 +15,9 @@ from utils.themes import create_theme_toggle, init_dark_mode
 def create_dashboard_page():
     """Crea la página del dashboard"""
     dark_mode = init_dark_mode()
+    # Cada mensaje es una tupla (id_autor, nombre_autor, texto, hora).
     messages = []
+    client = AsyncApiClient(settings.api_base_url)
     
     apply_brand(dark_mode)
     add_stylesheet('dashboard.css')
@@ -70,16 +74,18 @@ def create_dashboard_page():
             """Consume el stream SSE del backend y actualiza la UI progresivamente."""
             stamp = datetime.now().strftime('%H:%M')
             # Añadimos un mensaje de IA vacío como marcador de posición
-            messages.append(('ai', 'Asistente AC', AI_AVATAR, "", stamp))
+            messages.append(('ai', 'Asistente AC', "", stamp))
             chat_messages.refresh()
             
-            # Mapeamos el historial local al formato DTO requerido por el backend [{"role", "content"}]
+            # Mapeamos el historial local al formato DTO requerido por el backend [{"role", "content"}].
+            # La API rechaza mensajes vacíos, así que se omiten.
             backend_messages = [
                 {
                     "role": "user" if m[0] == user['id'] else "assistant",
-                    "content": m[3]
+                    "content": m[2]
                 }
                 for m in messages[:-1]  # Excluimos el marcador vacío actual
+                if m[2].strip()
             ]
             
             try:
@@ -88,11 +94,11 @@ def create_dashboard_page():
                 async for token in client.stream_chat(backend_messages):
                     full_response += token
                     # Actualizamos el último elemento de la tupla con el texto acumulado
-                    messages[-1] = ('ai', 'Asistente AC', AI_AVATAR, full_response, stamp)
+                    messages[-1] = ('ai', 'Asistente AC', full_response, stamp)
                     chat_messages.refresh()
             except Exception as e:
                 error_msg = f"Error de conexión con el servidor: {e}"
-                messages[-1] = ('ai', 'Asistente AC', AI_AVATAR, error_msg, stamp)
+                messages[-1] = ('ai', 'Asistente AC', error_msg, stamp)
                 chat_messages.refresh()
     
     async def send_message():
@@ -100,7 +106,7 @@ def create_dashboard_page():
         text = text_input.value
         if text and text.strip():
             stamp = datetime.now().strftime('%H:%M')
-            messages.append((user['id'], user['name'], user['avatar'], text, stamp))
+            messages.append((user['id'], user['name'], text, stamp))
             text_input.value = ''
             chat_messages.refresh()
             await stream_ai_response()
@@ -108,7 +114,7 @@ def create_dashboard_page():
     def send_suggested_message(query: str):
         """Envía una consulta sugerida desde el estado vacío"""
         stamp = datetime.now().strftime('%H:%M')
-        messages.append((user['id'], user['name'], user['avatar'], query, stamp))
+        messages.append((user['id'], user['name'], query, stamp))
         chat_messages.refresh()
         with chat_panel:
             ui.timer(0.4, lambda msg=query: asyncio.create_task(stream_ai_response()), once=True)
