@@ -1,5 +1,6 @@
 """Dashboard principal"""
 
+import asyncio
 from datetime import datetime
 from functools import partial
 from uuid import uuid4
@@ -64,24 +65,53 @@ def create_dashboard_page():
                 if (container) container.scrollTop = container.scrollHeight;
             }, 50);
         ''')
+
+    async def stream_ai_response():
+            """Consume el stream SSE del backend y actualiza la UI progresivamente."""
+            stamp = datetime.now().strftime('%H:%M')
+            # Añadimos un mensaje de IA vacío como marcador de posición
+            messages.append(('ai', 'Asistente AC', AI_AVATAR, "", stamp))
+            chat_messages.refresh()
+            
+            # Mapeamos el historial local al formato DTO requerido por el backend [{"role", "content"}]
+            backend_messages = [
+                {
+                    "role": "user" if m[0] == user['id'] else "assistant",
+                    "content": m[3]
+                }
+                for m in messages[:-1]  # Excluimos el marcador vacío actual
+            ]
+            
+            try:
+                full_response = ""
+                # Iteramos de forma asíncrona sobre los tokens del cliente HTTP
+                async for token in client.stream_chat(backend_messages):
+                    full_response += token
+                    # Actualizamos el último elemento de la tupla con el texto acumulado
+                    messages[-1] = ('ai', 'Asistente AC', AI_AVATAR, full_response, stamp)
+                    chat_messages.refresh()
+            except Exception as e:
+                error_msg = f"Error de conexión con el servidor: {e}"
+                messages[-1] = ('ai', 'Asistente AC', AI_AVATAR, error_msg, stamp)
+                chat_messages.refresh()
     
-    def send_message():
+    async def send_message():
         """Envía mensaje"""
         text = text_input.value
         if text and text.strip():
             stamp = datetime.now().strftime('%H:%M')
-            messages.append((user['id'], user['name'], text, stamp))
+            messages.append((user['id'], user['name'], user['avatar'], text, stamp))
             text_input.value = ''
             chat_messages.refresh()
-            ui.timer(0.8, lambda msg=text: add_ai_response(msg), once=True)
+            await stream_ai_response()
 
     def send_suggested_message(query: str):
         """Envía una consulta sugerida desde el estado vacío"""
         stamp = datetime.now().strftime('%H:%M')
-        messages.append((user['id'], user['name'], query, stamp))
+        messages.append((user['id'], user['name'], user['avatar'], query, stamp))
         chat_messages.refresh()
         with chat_panel:
-            ui.timer(0.4, lambda msg=query: add_ai_response(msg), once=True)
+            ui.timer(0.4, lambda msg=query: asyncio.create_task(stream_ai_response()), once=True)
     
     def add_ai_response(user_message: str):
         """Respuesta de IA"""
@@ -103,13 +133,13 @@ def create_dashboard_page():
         messages.append(('ai', 'Asistente AC', response, stamp))
         chat_messages.refresh()
     
-    def handle_tramite_click(tramite: dict):
+    async def handle_tramite_click(tramite: dict):
         """Click en trámite"""
         auto_message = f"Quiero información sobre {tramite['name']}"
         stamp = datetime.now().strftime('%H:%M')
         messages.append((user['id'], user['name'], auto_message, stamp))
         chat_messages.refresh()
-        add_ai_response(auto_message)
+        await stream_ai_response()
     
     with ui.row().classes('dashboard-shell'):
         with ui.column().classes('dashboard-sidebar'):
